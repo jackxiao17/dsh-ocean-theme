@@ -66,12 +66,13 @@ DeepSeek Harness（DSH）的**海洋双主题**：把模型回复的 Markdown �
 
 ## 兼容性
 
-- **兼容 DeepSeek Harness `0.2.x`（桌面版）**：版本范围为 `>=0.2.2-rc.5 <0.2.3-0 || >=0.2.3-alpha.2 <0.3.0`，已复核 `0.2.2-rc.5` 与 `0.2.3-alpha.2`，同时接受两者之间的正式版及后续 `0.2.x` 版本，不再把稳定版用户拦在 alpha 版本门槛之外。两代 Client manifest 契约一致，主题无需调用宿主业务 API。`0.1.5` 修复了新版 CSS Modules 类名由 `_markdown_<hash>` 变为 `-<hash>_markdown` 导致的 Markdown 样式失配，并同步适配表格、文件提及、代码语言标签和分隔条锚点；正文等宽改为直接覆盖 `font-family`，兼容新版 body 预计算字体 token。`0.1.6` 修正版本声明，使 rc5 不再被插件管理器以 `incompatible-version` 拒绝
+- **兼容 DeepSeek Harness `0.2.x` / `0.3.x`（桌面版）**：版本范围为 `>=0.2.2-rc.5 <0.2.3-0 || >=0.2.3-alpha.2 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0`，已复核 `0.2.2-rc.5`、`0.2.3-alpha.2` 与 `0.3.0-rc.2`，同时接受各分支的正式版及后续版本，不再把稳定版用户拦在 alpha 版本门槛之外。第三段显式带 `0.3.0-rc.2` 预发布后缀——SemVer 预发布元组规则要求范围里有同元组预发布比较器才会接受 `0.3.0-rc.x`。Client manifest 契约（`window.__ModuleLoader__.load`）与主题用到的全部锚点在 `0.3.0-rc.2` 中逐项复核存活：`data-ds-dark-theme`、`data-rightbar-col` / `data-dockkit-*`、`data-composer-seat`、`data-windows-titlebar`、多轮导航 `aria-current` / `data-index`，以及约 50 个 `--dsw-*` token；Markdown 容器类仍为 `-<hash>_markdown` 形式。主题无需调用宿主业务 API
 - 实现为 CSS 变量覆盖 + 类名/属性匹配，不调用宿主业务 API、不读写存储。产品若再改 token 名或结构锚点，对应区域可能回退默认配色，但功能与数据不受影响
 - 历史记录：`0.2.2-rc.5` 时期右侧面板由 `detailsCol` 重构为 `rightbarCol` + dockkit，`0.1.4` 已改锚稳定的 `data-rightbar-col` / `data-dockkit-*`；`0.2.1-rc.5` 时期的 tooltip / toast 对比度、编辑写入行 ± 行数配色均已按真实产品规则核对
 
 ## 版本
 
+- `0.1.7` — 适配 DeepSeek Harness `0.3.0-rc.2`：`0.1.6` 的版本上限 `<0.3.0` 会拒绝 0.3.x 预发布与正式版，插件管理器以 `incompatible-version` 拦下。新增第三段 `>=0.3.0-rc.2 <0.4.0`（SemVer 预发布元组规则要求显式带 `0.3.0-rc.2` 后缀才会接受 `0.3.0-rc.x`），同时保留 `0.2.2-rc.5` 与 `0.2.3-alpha.2` 分支；已逐项复核 `0.3.0-rc.2` 中主题依赖的 token 与结构锚点全部存活，CSS、配色、布局和设置项均未改动。
 - `0.1.6` — 修复回退到 DeepSeek Harness `0.2.2-rc.5` 后插件显示「异常」且无法加载：上版 `engines.dsh` 仅接受 alpha 分支，插件管理器会在加载前以 `incompatible-version` 拒绝稳定版。本版改为同时接受 `0.2.2-rc.5` 与 `0.2.3-alpha.2` 及后续 `0.2.x` 版本；CSS、配色、布局和设置项均未改动。
 - `0.1.5` — 适配 DeepSeek Harness `0.2.3-alpha.2`：①Markdown 根选择器改为 `div[class*="_markdown"]`，同时兼容旧 `_markdown_<hash>` 与新 `-<hash>_markdown`；②表格、文件提及、代码语言标签选择器去掉末尾下划线假设，分隔条改用 `data-dockkit-*` 稳定锚点；③正文等宽改为直接覆盖 Markdown 根节点、标题和表格单元格的 `font-family`，适配新版 body 预计算字体 token；④当时将兼容范围限定在 alpha 分支（该限制已在 `0.1.6` 移除）。配色、布局和设置项不变。
 - `0.1.4` — 对齐 DeepSeek Harness `0.2.2-rc.5`：①右侧面板重写为 `data-rightbar-col` + `data-dockkit-*` 锚点（旧 `[class*='detailsCol']` 在新构建中整列消失，右侧面板会掉回产品默认中性灰）；②输入框两个强调钮补色——发送圆钮 `--dsw-alias-button-info-fill/-hover` 与附件「+」钮 `--dsw-specific-selector`，浅色档蜜琥珀 `#8a4b00 → #743f00`（CTA 身份与 Markdown 强调色同源），深色档亮金 `#f5a742 → #ffbf70`，附件钮浅 `#edf3fb` / 深 `#19355a`，悬停由既有 `--dsw-alias-interactive-bg-hover-solid` 提亮，按钮字色保持产品白字不变。
